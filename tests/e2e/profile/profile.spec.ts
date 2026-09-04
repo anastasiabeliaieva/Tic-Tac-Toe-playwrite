@@ -1,13 +1,11 @@
 import { test, expect } from '@fixtures/index';
 import { uniquePlayerName } from '@utils/test-data';
 import { smartMove, passiveMove } from '@utils/game-strategy';
-import { emptyTally, playUntilTallied } from '@utils/play-until-tallied';
+import { emptyTally, playReactive, playUntilTallied } from '@utils/game-play';
 
 test.describe('Profile', () => {
-  test('Profile tab is visible and shows the account name and starting stats', async ({ authPage, gamePage, profilePage, playerName }) => {
-    await authPage.createAccount(playerName);
-
-    await gamePage.profileTab.click();
+  test('Profile tab is visible and shows the account name and starting stats', async ({ game, profilePage, playerName }) => {
+    await game.profileTab.click();
 
     await Promise.all([
       expect(profilePage.nameInput, 'Name field is pre-filled with the account name').toHaveValue(playerName),
@@ -40,9 +38,8 @@ test.describe('Profile', () => {
     await expect(gamePage.helloUser, 'Nav greeting reflects the new name after logout/login').toHaveText(`Hello, ${newName}`);
   });
 
-  test('Try to change an empty name and check validation', async ({ authPage, gamePage, profilePage, playerName }) => {
-    await authPage.createAccount(playerName);
-    await gamePage.profileTab.click();
+  test('Try to change an empty name and check validation', async ({ game, profilePage, playerName }) => {
+    await game.profileTab.click();
 
     await profilePage.nameInput.fill('');
     const isValid = await profilePage.nameInput.evaluate((el: HTMLInputElement) => el.checkValidity());
@@ -51,18 +48,12 @@ test.describe('Profile', () => {
     await profilePage.saveButton.click();
 
     await expect(profilePage.successMessage, 'No success message appears').toBeHidden();
-    await gamePage.playTab.click();
-    await expect(gamePage.helloUser, 'Name is unchanged').toHaveText(`Hello, ${playerName}`);
+    await game.playTab.click();
+    await expect(game.helloUser, 'Name is unchanged').toHaveText(`Hello, ${playerName}`);
   });
 
-  test('Try to change a name shorter than 2 characters and check validation', async ({
-    authPage,
-    gamePage,
-    profilePage,
-    playerName,
-  }) => {
-    await authPage.createAccount(playerName);
-    await gamePage.profileTab.click();
+  test('Try to change a name shorter than 2 characters and check validation', async ({ game, profilePage }) => {
+    await game.profileTab.click();
 
     await profilePage.nameInput.fill('A');
     const isValid1 = await profilePage.nameInput.evaluate((el: HTMLInputElement) => el.checkValidity());
@@ -89,23 +80,20 @@ test.describe('Profile', () => {
   });
 
   test.describe('Stats', () => {
-    test('Counts wins, losses, and draws correctly', async ({ authPage, gamePage, profilePage, playerName }) => {
-      test.setTimeout(120_000);
-      await authPage.createAccount(playerName);
-
+    test('Counts wins, losses, and draws correctly', async ({ game, profilePage }) => {
       // Reaching a specific outcome against Medium may take a few attempts (its opponent
       // move isn't fully predictable), and every attempt is a real completed game, so every
       // outcome along the way is tallied rather than assuming exactly one game per category.
       const tally = emptyTally();
-      await playUntilTallied(gamePage, 'hard', smartMove, 'human', tally);
-      await playUntilTallied(gamePage, 'medium', passiveMove, 'computer', tally);
-      await playUntilTallied(gamePage, 'medium', passiveMove, 'draw', tally);
+      await playUntilTallied(game, 'hard', smartMove, 'human', tally);
+      await playUntilTallied(game, 'medium', passiveMove, 'computer', tally);
+      await playUntilTallied(game, 'medium', passiveMove, 'draw', tally);
 
       expect(tally.human, 'At least one win was played').toBeGreaterThan(0);
       expect(tally.computer, 'At least one loss was played').toBeGreaterThan(0);
       expect(tally.draw, 'At least one draw was played').toBeGreaterThan(0);
 
-      await gamePage.profileTab.click();
+      await game.profileTab.click();
       await Promise.all([
         expect(profilePage.wins, 'Win count matches games actually won').toHaveText(String(tally.human)),
         expect(profilePage.losses, 'Loss count matches games actually lost').toHaveText(String(tally.computer)),
@@ -113,23 +101,17 @@ test.describe('Profile', () => {
       ]);
     });
 
-    test('Accumulates wins across multiple games rather than overwriting the count', async ({
-      authPage,
-      gamePage,
-      profilePage,
-      playerName,
-    }) => {
-      await authPage.createAccount(playerName);
-      await gamePage.difficultySelect.selectOption('hard');
+    test('Accumulates wins across multiple games rather than overwriting the count', async ({ game, profilePage }) => {
+      await game.difficultySelect.selectOption('hard');
 
       const gamesToWin = 3;
       for (let i = 0; i < gamesToWin; i++) {
-        await gamePage.newGameButton.click();
-        await gamePage.playReactive(smartMove);
-        await expect(gamePage.status).toHaveAttribute('data-status', 'human');
+        await game.newGameButton.click();
+        await playReactive(game, smartMove);
+        await expect(game.status).toHaveAttribute('data-status', 'human');
       }
 
-      await gamePage.profileTab.click();
+      await game.profileTab.click();
       await Promise.all([
         expect(profilePage.wins, 'All three wins are counted').toHaveText(String(gamesToWin)),
         expect(profilePage.losses, 'Losses remain at 0').toHaveText('0'),
@@ -157,15 +139,8 @@ test.describe('Profile', () => {
       );
     });
 
-    test('Keeps the account when the confirmation is dismissed', async ({
-      authPage,
-      gamePage,
-      profilePage,
-      playerName,
-      page,
-    }) => {
-      await authPage.createAccount(playerName);
-      await gamePage.profileTab.click();
+    test('Keeps the account when the confirmation is dismissed', async ({ game, profilePage, playerName, page }) => {
+      await game.profileTab.click();
 
       page.once('dialog', (dialog) => dialog.dismiss());
       await profilePage.deleteAccountButton.click();

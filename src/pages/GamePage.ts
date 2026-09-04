@@ -63,43 +63,4 @@ export class GamePage extends BasePage {
     const values = await Promise.all(Array.from({ length: 9 }, (_, i) => this.cell(i).getAttribute('data-state')));
     return values as CellState[];
   }
-
-  /** Plays as the human player by repeatedly asking `chooseMove` for the next cell, until the game ends. */
-  async playReactive(chooseMove: (states: CellState[]) => number): Promise<void> {
-    for (let turn = 0; turn < 9; turn++) {
-      const states = await this.states();
-      if (!states.includes('empty')) break;
-
-      const index = chooseMove(states);
-      if (index < 0 || (await this.cell(index).isDisabled())) break;
-
-      await this.play(index);
-      if ((await this.status.getAttribute('data-status')) !== 'your-turn') break;
-    }
-  }
-
-  /**
-   * The computer opponent isn't fully deterministic across runs (Medium/Easy pick randomly
-   * among reasonable moves, and even Hard can break ties on the opening move differently
-   * depending on timing), so this plays repeatedly with a fixed strategy until the targeted
-   * outcome is reached, rather than relying on a single hardcoded move sequence.
-   */
-  async playUntilOutcome(
-    difficulty: 'easy' | 'medium' | 'hard',
-    chooseMove: (states: CellState[]) => number,
-    desiredStatuses: string[],
-    maxAttempts = 20,
-  ): Promise<void> {
-    await this.difficultySelect.selectOption(difficulty);
-
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      await this.newGameButton.click();
-      await this.playReactive(chooseMove);
-
-      const status = await this.status.getAttribute('data-status');
-      if (status && desiredStatuses.includes(status)) return;
-    }
-
-    throw new Error(`Could not reach status ${desiredStatuses.join('/')} within ${maxAttempts} attempts`);
-  }
 }

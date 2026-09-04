@@ -25,35 +25,32 @@ test.describe('Theme', () => {
   });
 
   for (const view of authenticatedViews) {
-    test(`${view.name} view: toggling switches between light and dark`, async ({ authPage, gamePage, playerName }) => {
-      await authPage.createAccount(playerName);
-      await view.open(gamePage);
+    test(`${view.name} view: toggling switches between light and dark`, async ({ game }) => {
+      await view.open(game);
 
-      expect(await gamePage.currentTheme(), 'Starts in light mode').toBe('light');
+      expect(await game.currentTheme(), 'Starts in light mode').toBe('light');
 
-      await gamePage.toggleTheme();
-      expect(await gamePage.currentTheme(), 'Switches to dark mode').toBe('dark');
+      await game.toggleTheme();
+      expect(await game.currentTheme(), 'Switches to dark mode').toBe('dark');
 
-      await gamePage.toggleTheme();
-      expect(await gamePage.currentTheme(), 'Switches back to light mode').toBe('light');
+      await game.toggleTheme();
+      expect(await game.currentTheme(), 'Switches back to light mode').toBe('light');
     });
   }
 
-  test('Persists when navigating between tabs and across a page reload', async ({ authPage, gamePage, playerName, page }) => {
-    await authPage.createAccount(playerName);
+  test('Persists when navigating between tabs and across a page reload', async ({ game, page }) => {
+    await game.toggleTheme();
+    expect(await game.currentTheme()).toBe('dark');
 
-    await gamePage.toggleTheme();
-    expect(await gamePage.currentTheme()).toBe('dark');
+    await game.profileTab.click();
+    expect(await game.currentTheme(), 'Still dark after switching to Profile').toBe('dark');
 
-    await gamePage.profileTab.click();
-    expect(await gamePage.currentTheme(), 'Still dark after switching to Profile').toBe('dark');
-
-    await gamePage.historyTab.click();
-    expect(await gamePage.currentTheme(), 'Still dark after switching to History').toBe('dark');
+    await game.historyTab.click();
+    expect(await game.currentTheme(), 'Still dark after switching to History').toBe('dark');
 
     await page.reload();
-    expect(await gamePage.currentTheme(), 'Still dark after a full page reload').toBe('dark');
-    await expect(gamePage.themeToggle, 'Toggle reflects the restored dark mode').toHaveText('Light');
+    expect(await game.currentTheme(), 'Still dark after a full page reload').toBe('dark');
+    await expect(game.themeToggle, 'Toggle reflects the restored dark mode').toHaveText('Light');
   });
 
   test('Applies on the auth screen even when set before logging in', async ({ authPage, gamePage, playerName, page }) => {

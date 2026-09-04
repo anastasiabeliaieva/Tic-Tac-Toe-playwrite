@@ -8,6 +8,11 @@ import { uniquePlayerName } from '@utils/test-data';
 type Fixtures = {
   authPage: AuthPage;
   gamePage: GamePage;
+  // A GamePage for a fresh account (`playerName`) that's already been created and logged
+  // in. Use this instead of `authPage` + `gamePage` in tests where creating the account is
+  // just setup, not the thing under test — see `authPage`/`gamePage` for tests that need to
+  // drive or assert on the auth flow itself (e.g. a test that logs out partway through).
+  game: GamePage;
   profilePage: ProfilePage;
   historyPage: HistoryPage;
   playerName: string;
@@ -21,6 +26,13 @@ export const test = base.extend<Fixtures>({
   },
 
   gamePage: async ({ page }, use) => {
+    await use(new GamePage(page));
+  },
+
+  game: async ({ page, playerName }, use) => {
+    const authPage = new AuthPage(page);
+    await authPage.goto();
+    await authPage.createAccount(playerName);
     await use(new GamePage(page));
   },
 

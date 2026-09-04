@@ -56,16 +56,23 @@ CI runs the full suite (`npm test`) on every push/PR to `main` via
 
 ## Design notes
 
-- **Page Object Model**: `AuthPage` models the register/login form (mode-aware via
-  `data-mode`); `GamePage` models the authenticated shell and Play view (nav, board,
-  difficulty, hint, new game/reset); `ProfilePage` and `HistoryPage` model their
-  respective views. `BasePage` holds the theme toggle and language selector, since
-  those controls live in the app's persistent header and are identical across every
-  page. Locators are keyed off the app's `data-testid` attributes, not CSS/text, so
-  tests are resilient to styling and copy changes.
+- **Page Object Model, kept to interaction only**: `AuthPage` models the register/login
+  form (mode-aware via `data-mode`); `GamePage` models the authenticated shell and Play
+  view (nav, board, difficulty, hint, new game/reset) but only exposes locators and
+  single-step interactions (`play(index)`, `states()`, `waitForComputerMove()`);
+  `ProfilePage` and `HistoryPage` model their respective views. `BasePage` holds the
+  theme toggle and language selector, since those controls live in the app's persistent
+  header and are identical across every page. Locators are keyed off the app's
+  `data-testid` attributes, not CSS/text, so tests are resilient to styling and copy
+  changes. Multi-step orchestration (driving a full game, retrying until an outcome)
+  deliberately lives in `src/utils/`, not on the page object, so page objects stay a
+  thin, reusable interaction layer.
 - **Fixtures** (`src/fixtures/index.ts`) inject ready-to-use page objects and a
-  `playerName` fixture that generates a unique name per test, so tests can run
-  fully parallel without colliding on the app's "name already taken" rule.
+  `playerName` fixture that generates a unique name per test, so tests can run fully
+  parallel without colliding on the app's "name already taken" rule. A `game` fixture
+  provides a `GamePage` for an account that's already been created and logged in, for
+  tests where that's just setup, not the thing under test; tests that need to exercise
+  the auth flow itself still use `authPage` + `gamePage` directly.
 - **Isolation**: each test gets a fresh Playwright browser context (and
   therefore fresh `localStorage`, where the app persists accounts/sessions),
   so no manual cleanup between tests is needed.
@@ -74,10 +81,11 @@ CI runs the full suite (`npm test`) on every push/PR to `main` via
   ties on its opening move differently depending on timing. Outcome-dependent tests
   (`outcomes.spec.ts`, the stats-counting tests in `profile.spec.ts`) therefore drive
   the game with a board-state-reactive strategy (`src/utils/game-strategy.ts`) and
-  retry full games until the targeted outcome is reached (`GamePage.playUntilOutcome`,
-  `src/utils/play-until-tallied.ts`), tallying every game actually played rather than
-  assuming a fixed number — a hardcoded move sequence was tried first and turned out
-  to be flaky for exactly this reason.
+  retry full games until the targeted outcome is reached (`src/utils/game-play.ts`'s
+  `playUntilOutcome`/`playUntilTallied`, both built on one shared retry core),
+  tallying every game actually played rather than assuming a fixed number — a
+  hardcoded move sequence was tried first and turned out to be flaky for exactly this
+  reason.
 - **Coverage**: each flow's happy path plus the validation/error states the app
   actually implements — verified by driving the real app during development before
   writing assertions. See [TEST_CASES.md](TEST_CASES.md) for the full breakdown.

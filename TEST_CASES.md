@@ -238,7 +238,7 @@ vice versa.
 > break ties on its opening move differently depending on timing. These cases are
 > automated with a board-state-reactive strategy that retries (playing full games)
 > until the targeted outcome is reached, rather than a hardcoded move sequence — see
-> `src/utils/game-strategy.ts` and `GamePage.playUntilOutcome`.
+> `src/utils/game-strategy.ts` and `src/utils/game-play.ts`.
 
 ### TC-GAME-OC-01 — Winning three in a row shows the win state
 - **Priority:** High · **Type:** Functional
