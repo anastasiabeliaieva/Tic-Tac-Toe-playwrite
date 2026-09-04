@@ -3,11 +3,11 @@
 ## Report summary
 
 | Module | Bug |
-|---|---|---|
+|---|---|
 | "Get Hint" suggests already-occupied cells |
 | "X" changed to "O" during game in High difficulty |
 | Difficulty does not match the level |
-| **Total** | **4** | |
+| **Total** | **4** | 
 
 ---
 
