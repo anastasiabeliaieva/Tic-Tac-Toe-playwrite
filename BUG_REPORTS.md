@@ -2,23 +2,12 @@
 
 ## Report summary
 
-| Module | Cases | Spec file(s) |
+| Module | Bug |
 |---|---|---|
-| Authentication — Create Account | 4 | `tests/e2e/auth/create-account.spec.ts` |
-| Authentication — Log In | 3 | `tests/e2e/auth/login.spec.ts` |
-| Authentication — Log Out | 2 | `tests/e2e/auth/logout.spec.ts` |
-| Game — Board & Moves | 3 | `tests/e2e/game/gameplay.spec.ts` |
-| Game — Difficulty | 1 | `tests/e2e/game/gameplay.spec.ts` |
-| Game — Hint | 2 | `tests/e2e/game/gameplay.spec.ts` |
-| Game — New Game & Reset | 2 | `tests/e2e/game/gameplay.spec.ts` |
-| Game — Outcomes (Win/Loss/Draw) | 4 | `tests/e2e/game/outcomes.spec.ts` |
-| Profile | 5 | `tests/e2e/profile/profile.spec.ts` |
-| Profile — Stats counting | 2 | `tests/e2e/profile/profile.spec.ts` |
-| Profile — Delete Account | 2 | `tests/e2e/profile/profile.spec.ts` |
-| History | 4 | `tests/e2e/history/history.spec.ts` |
-| Theme (light/dark) | 6 | `tests/e2e/settings/theme.spec.ts` |
-| Language | 5 | `tests/e2e/settings/language.spec.ts` |
-| **Total** | **45** | |
+| "Get Hint" suggests already-occupied cells |
+| "X" changed to "O" during game in High difficulty |
+| Difficulty does not match the level |
+| **Total** | **4** | |
 
 ---
 
@@ -56,7 +45,7 @@
 - **Actual behavior:**
   - X changed to O during a game.
 
-## 3. Difficulty is not does not meet the level
+## 3. Difficulty does not match the level
 
 - **Priority:** High · **Type:** Functional
 - **Preconditions:** User logedin and game tab opened
